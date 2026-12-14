@@ -817,6 +817,29 @@ func TestTibiaCharactersCharacterUsesHTMLURLWhenFansiteDisabled(t *testing.T) {
 	TibiaFansiteAPI = false
 	t.Cleanup(func() { TibiaFansiteAPI = prev })
 
+	file, err := static.TestFiles.Open("testdata/characters/Darkside Rafa.html")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer file.Close()
+
+	fixture, err := io.ReadAll(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		assert.Equal(http.MethodGet, r.Method)
+		assert.Equal("characters", r.URL.Query().Get("subtopic"))
+		assert.Equal("Darkside Rafa", r.URL.Query().Get("name"))
+		_, _ = w.Write(fixture)
+	}))
+	t.Cleanup(server.Close)
+
+	prevProxyDomain := TibiaDataProxyDomain
+	TibiaDataProxyDomain = server.URL + "/"
+	t.Cleanup(func() { TibiaDataProxyDomain = prevProxyDomain })
+
 	gin.SetMode(gin.TestMode)
 	w := httptest.NewRecorder()
 	c, _ := gin.CreateTestContext(w)
@@ -828,7 +851,7 @@ func TestTibiaCharactersCharacterUsesHTMLURLWhenFansiteDisabled(t *testing.T) {
 	assert.NotEmpty(w.Body.Bytes())
 
 	var resp CharacterResponse
-	err := json.Unmarshal(w.Body.Bytes(), &resp)
+	err = json.Unmarshal(w.Body.Bytes(), &resp)
 	if !assert.NoError(err) {
 		return
 	}
