@@ -27,6 +27,10 @@ updates:
       - dependencies
       - go
     groups:
+      opentelemetry:
+        patterns:
+          - go.opentelemetry.io/otel
+          - go.opentelemetry.io/otel/*
       resty:
         patterns:
           - github.com/go-resty/resty/v2
