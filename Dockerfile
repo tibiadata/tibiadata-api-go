@@ -1,5 +1,5 @@
 # get golang container
-FROM golang:1.27.3 AS builder
+FROM golang:1.27.5 AS builder
 
 # get args
 ARG TibiaDataBuildBuilder=dockerfile
@@ -24,7 +24,7 @@ RUN go mod download && \
 
 
 # get alpine container
-FROM alpine:3.24.4 AS app
+FROM alpine:3.25.0 AS app
 
 # create workdir
 WORKDIR /opt/app
