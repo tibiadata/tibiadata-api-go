@@ -31,6 +31,9 @@ updates:
         patterns:
           - go.opentelemetry.io/otel
           - go.opentelemetry.io/otel/*
+      opentelemetry-contrib:
+        patterns:
+          - go.opentelemetry.io/contrib/*
       resty:
         patterns:
           - github.com/go-resty/resty/v2
